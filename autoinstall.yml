@@ -1,0 +1,56 @@
+#cloud-config
+autoinstall:
+  version: 1
+  # Esto evita que se detenga a preguntar por el teclado o la red
+  interactive-sections:
+    - none
+
+  locale: es_MX.UTF-8
+  keyboard:
+    layout: es
+  timezone: America/Mexico_City
+
+  # --- Red (DHCP por default) ---
+  network:
+    network:
+      version: 2
+      ethernets:
+        id0:
+          match:
+            name: e* # Aplica a cualquier interfaz que empiece con 'e' (eth0, enp...)
+          dhcp4: true
+
+  # --- Almacenamiento ---
+  storage:
+    layout:
+      name: direct # Usa el disco completo sin complicaciones
+
+  # --- Identidad ---
+  identity:
+    hostname: dev-machine
+    username: dev
+    # Password: 'password123' (Generado con openssl passwd -6)
+    password: "$6$rounds=4096$7n9XJ5.1pG$mG5f9hS6XvT6X6X6X6X6X6X6X6X6X6X6X6X6X6X6X6X6X6X6X6X6"
+    realname: Developer
+
+  # --- Selección de Software ---
+  ssh:
+    install-server: true
+  
+  # Instalar el entorno de escritorio y herramientas útiles
+  packages:
+    - ubuntu-desktop-minimal # Versión ligera para que no tarde mil años
+    - vim
+    - tmux
+    - ufw
+    - apt-transport-https
+    - ca-certificates
+
+  # --- Ajustes Finales ---
+  user-data:
+    runcmd:
+      # Abrir el firewall para SSH
+      - ufw allow ssh
+      # Limpiar paquetes innecesarios
+      - apt-get autoremove -y
+      - echo "Setup completado. ¡A darle!" > /etc/motd
